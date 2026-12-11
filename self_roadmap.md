@@ -346,7 +346,7 @@ print(embedding[:5])
 
 **주의:** OpenAI의 Remote MCP 기능은 공개적으로 접근 가능한 MCP 서버를 Responses API에 연결하는 방식이다. 로컬 MCP 서버를 개발하는 경우에는 별도의 MCP Client를 이용해 연결하는 방식도 고려한다. 과제에서 요구하는 MCP Server 구현과 Tool 호출 검증을 별도로 확인한다.
 
-## 8. 권장 아키텍처
+## 8. 그려본 아키텍처
 
 ### 8.1 전체 시스템 구조
 
