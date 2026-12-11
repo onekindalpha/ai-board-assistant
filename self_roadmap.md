@@ -43,20 +43,23 @@
 ### Day 1. 게시판 기본 구조
 
 **공부할 내용**
+
 - 기존 웹 프레임워크의 API 요청과 응답
 - 게시글 CRUD와 데이터베이스 구조
 - LLM API의 기본 개념
 
 **구현할 내용**
+
 - Flask와 MongoDB 연결
 - 게시글 목록·상세·작성 기능
 - 댓글 조회·작성 기능
 - 게시글 목록·상세·작성 화면
-- 상세 화면의 AI 요약 버튼
+- 게시글 상세 화면의 AI 요약 버튼
 - 게시글 Seed Data 30개 이상
 - OpenAI API 연결 테스트 1회
 
 **완료 기준**
+
 - 게시판에서 게시글을 작성하고 조회할 수 있다.
 - 댓글을 작성하고 조회할 수 있다.
 - 게시글 상세 화면에서 AI 요약 기능을 실행할 수 있다.
@@ -66,12 +69,14 @@
 ### Day 2. OpenAI API와 RAG 준비
 
 **공부할 내용**
+
 - API Key와 Python SDK
 - OpenAI Responses API
 - Embedding과 Vector Search
 - Chunking과 Metadata
 
 **구현할 내용**
+
 - OpenAI API 연결 모듈
 - 게시글을 RAG 문서로 변환
 - 게시글 제목·본문·태그·댓글을 문서에 포함
@@ -81,6 +86,7 @@
 - 게시글 ID와 제목 등 Metadata 저장
 
 **완료 기준**
+
 - 게시글이 RAG 문서로 변환된다.
 - 게시글을 벡터로 변환하고 저장할 수 있다.
 - 임베딩과 원본 게시글을 연결할 수 있다.
@@ -88,12 +94,14 @@
 ### Day 3. RAG 질의응답
 
 **공부할 내용**
+
 - Cosine Similarity
 - Top-k 검색
 - 검색 결과와 Prompt 결합
 - 검색 근거가 부족한 경우의 처리
 
 **구현할 내용**
+
 - 사용자 질문 임베딩
 - 질문과 게시글 Chunk 간 유사도 계산
 - 관련 게시글 Top-k 검색
@@ -107,6 +115,7 @@
   - 참고 게시글 목록 표시
 
 **완료 기준**
+
 - 질문에 대해 관련 게시글을 검색할 수 있다.
 - 검색 결과를 근거로 답변을 생성한다.
 - 답변에 참고 게시글 ID와 제목이 표시된다.
@@ -116,24 +125,46 @@
 ### Day 4. MCP Tool 구현
 
 **공부할 내용**
+
 - MCP의 목적과 구조
 - MCP Server와 Client
 - Tool의 이름, 설명, 입력 스키마
+- Tool 목록 조회와 호출
 - Tool 호출과 반환값
 - 일반 Python 함수 호출과 MCP Tool 호출의 차이
 
 **구현할 내용**
-- `search_posts`: 게시글 검색
-- `get_post`: 게시글 상세 조회
-- `summarize_thread`: 게시글과 댓글 요약
-- `suggest_tags`: 게시글 태그 추천
-- 입력 검증
+
+공식 과제에서 제시한 MCP Tool 후보는 다음과 같다.
+
+| Tool | 역할 | 구현 우선순위 |
+|---|---|---|
+| `search_posts` | 키워드·태그·기간으로 게시글 검색 | 필수 우선 |
+| `get_post` | 게시글 ID로 본문과 댓글 조회 | 필수 우선 |
+| `summarize_thread` | 게시글과 댓글 요약 | 필수 우선 |
+| `suggest_tags` | 제목과 본문을 기반으로 태그 추천 | 필수 우선 |
+| `detect_duplicate` | 새 글과 유사한 기존 게시글 탐지 | 통합 시나리오 |
+| `create_post_draft` | 제목·본문·태그 초안 생성 | 선택 확장 |
+
+공식 과제는 위 기능 중 최소 3개 구현을 요구한다.
+
+이번 구현에서는 우선 5개를 목표로 하며, 시간에 따라 `create_post_draft`를 추가한다.
+
+**공통 구현 사항**
+
+- Tool 입력 스키마 정의
+- 입력값 검증
 - 잘못된 입력에 대한 오류 응답
+- Tool 실행 결과 반환
 - Tool 호출 로그 기록
-- MCP Client에서 Tool 목록 조회 및 호출
+- MCP Client에서 Tool 목록 조회
+- MCP Client에서 Tool 호출
+- 테스트 코드 또는 로컬 Script로 실행 결과 확인
 
 **완료 기준**
+
 - 최소 3개 MCP Tool이 구현된다.
+- MCP Client에서 Tool 목록을 조회할 수 있다.
 - MCP Client에서 Tool을 호출할 수 있다.
 - Tool 입력과 반환값을 확인할 수 있다.
 - 잘못된 입력과 실행 실패를 처리한다.
@@ -142,6 +173,7 @@
 ### Day 5. Agent 및 통합
 
 **공부할 내용**
+
 - Function Calling
 - Agent 실행 루프
 - Tool 선택과 실행 결과 전달
@@ -151,43 +183,57 @@
 
 **구현할 내용**
 
-1. 사용자 요청 유형 최소 4개 분류
-   - 게시판 질문: 관련 게시글 검색 및 답변
-   - 중복 게시글 확인: 유사 게시글 검색 및 중복 가능성 판단
-   - 게시글 작성 지원: 제목·본문·태그 제안
-   - 댓글 요약: 게시글의 댓글을 요약
+#### 1. 사용자 요청 유형 분류
 
-2. Agent 실행 흐름
-   - 사용자 요청 분석
-   - 요청 유형 분류
-   - RAG 또는 MCP Tool 선택
-   - Tool 실행
-   - 실행 결과를 LLM에 전달
-   - 필요하면 추가 Tool 호출
-   - 최종 답변 생성
+공식 과제에서는 최소 4가지 요청 유형을 처리해야 한다.
 
-3. 실행 안정성
-   - 최대 반복 횟수 설정
-   - 동일 Tool의 무한 반복 방지
-   - Tool 실행 실패 처리
-   - 실패 원인을 최종 답변에 반영
-   - 사용한 Tool 목록 표시
-   - Agent 실행 로그 저장
+| 요청 유형 | 사용자 요청 예시 | 처리 방식 |
+|---|---|---|
+| 게시판 질문 답변 | 프로세스와 스레드 차이를 설명한 글을 찾아줘 | RAG 검색 |
+| 중복 글 확인 | 이 질문을 새 글로 올려도 될까? | 유사 게시글 검색 |
+| 글쓰기 보조 | 제목과 태그를 추천해줘 | `suggest_tags` |
+| 댓글 요약 | 이 게시글 댓글 흐름을 정리해줘 | `summarize_thread` |
+| 운영자 보조 | 논쟁이 심한 댓글이 있는지 봐줘 | 댓글 조회 및 분석 |
+| 주간 리포트 | 이번 주 많이 나온 주제를 알려줘 | 기간별 게시글 검색 및 집계 |
 
-4. 브라우저 통합 시나리오
-   - 게시글 작성 화면에 AI 점검 버튼 추가
-   - 사용자가 작성한 제목과 본문을 Agent에 전달
-   - 유사 게시글 검색
-   - 필요한 게시글 상세 정보 조회
-   - 중복 가능성 판단
-   - 제목과 태그 제안
-   - 참고 게시글 표시
-   - 새 게시글 작성 또는 기존 게시글 댓글 작성 제안
-   - 사용자가 결과를 확인한 뒤 게시글 작성 여부 결정
+우선 앞의 4개 요청 유형을 구현하고, 나머지는 선택적으로 확장한다.
+
+#### 2. Agent 실행 흐름
+
+- 사용자 요청 분석
+- 요청 유형 분류
+- RAG 또는 MCP Tool 선택
+- Tool 실행
+- 실행 결과를 LLM에 전달
+- 필요하면 추가 Tool 호출
+- 최종 답변 생성
+
+#### 3. 실행 안정성
+
+- 최대 반복 횟수 설정
+- 동일 Tool의 무한 반복 방지
+- Tool 실행 실패 처리
+- 실패 원인을 최종 답변에 반영
+- 사용한 Tool 목록 표시
+- Agent 실행 과정 로그 저장
+
+#### 4. 브라우저 통합 시나리오
+
+- 게시글 작성 화면에 AI 점검 버튼 추가
+- 사용자가 작성한 제목과 본문을 Agent에 전달
+- 유사 게시글 검색
+- Agent가 MCP Tool로 관련 게시글 상세 정보 조회
+- 중복 가능성 판단
+- 제목과 태그 제안
+- 참고 게시글 표시
+- 새 게시글 작성 또는 기존 게시글 댓글 작성 제안
+- 사용자가 결과를 확인한 뒤 게시글 작성 여부 결정
 
 **완료 기준**
+
 - Agent가 최소 4가지 요청 유형을 구분한다.
 - 요청에 따라 RAG 또는 MCP Tool을 선택한다.
+- 검색 또는 MCP Tool을 최소 1회 이상 호출한다.
 - Tool 실행 결과를 활용해 최종 답변을 생성한다.
 - 최대 반복 횟수와 오류 처리가 적용된다.
 - 사용한 Tool과 실행 로그를 확인할 수 있다.
@@ -212,6 +258,14 @@ OPENAI_MODEL=사용할_모델_ID
 
 `.gitignore`에 `.env`를 추가한다. API Key를 코드나 Git 저장소에 직접 기록하지 않는다.
 
+**보안 확인 사항**
+
+- API Key를 Python 코드에 하드코딩하지 않는다.
+- `.env`와 API Key가 포함된 파일을 `.gitignore`에 추가한다.
+- Git 커밋 전에 `git diff --cached`로 민감정보를 확인한다.
+- 이미 Git에 노출된 API Key는 삭제만 하지 말고 폐기 후 새 Key를 발급한다.
+- 이전 커밋에 노출된 Key가 남아 있다면 Git 기록도 정리한다.
+
 ### 6.2 Responses API 첫 호출
 
 ```python
@@ -235,6 +289,7 @@ print(response.output_text)
 ```
 
 **확인할 개념**
+
 - `client`: OpenAI API와 통신하는 객체
 - `responses.create()`: 모델에 요청을 보내는 메서드
 - `instructions`: 모델의 역할과 응답 지침
@@ -245,9 +300,15 @@ print(response.output_text)
 ### 6.3 Embeddings API
 
 ```python
+import os
 from openai import OpenAI
+from dotenv import load_dotenv
 
-client = OpenAI()
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY")
+)
 
 response = client.embeddings.create(
     model="text-embedding-3-small",
@@ -261,6 +322,7 @@ print(embedding[:5])
 ```
 
 **확인할 개념**
+
 - `embeddings.create()`: 텍스트 임베딩 생성 요청
 - `model`: 임베딩 모델 선택
 - `input`: 벡터로 변환할 텍스트
@@ -269,6 +331,7 @@ print(embedding[:5])
 `text-embedding-3-small`의 기본 출력 차원은 1,536이다. 생성한 벡터를 Vector Store에 저장하고 사용자 질문의 벡터와 유사도를 비교한다.
 
 **답해야 할 질문**
+
 1. Embedding은 텍스트를 왜 벡터로 변환하는가?
 2. 서로 다른 문장이 어떻게 의미적 유사도를 가질 수 있는가?
 3. Cosine Similarity는 무엇을 비교하는가?
@@ -285,6 +348,7 @@ print(embedding[:5])
 5. 모델이 최종 답변을 생성한다.
 
 **구분**
+
 - Function Calling: LLM이 애플리케이션의 함수 호출을 요청하는 방식
 - MCP: AI 애플리케이션과 외부 도구 사이의 연결을 표준화하는 프로토콜
 
@@ -377,6 +441,8 @@ flowchart TB
             T2["get_post"]
             T3["summarize_thread"]
             T4["suggest_tags"]
+            T5["detect_duplicate"]
+            T6["create_post_draft"]
         end
     end
 
@@ -403,21 +469,18 @@ flowchart TB
     CLIENT <-->|"MCP Protocol"| SERVER
 
     SERVER --> TOOLS
-    T1 --> RS
+    T1 --> MDB
     T2 --> MDB
     T3 --> MDB
-    T4 --> MDB
+    T4 --> API
+    T5 --> RS
+    T6 --> API
 
     RS --> EMB
     EMB --> SEARCH
     SEARCH <--> VDB
     RS --> MDB
 
-    RS --> SERVER
-    SERVER --> CLIENT
-    CLIENT --> AO
-    AO --> API
-    API --> AO
     AO --> FLASK
     FLASK --> USER
 ```
@@ -434,7 +497,7 @@ flowchart TB
 | Function Calling | LLM이 사용할 Tool의 호출 요청 생성 |
 | MCP Client | MCP Server와 통신하고 Tool 호출 |
 | MCP Server | MCP Tool 제공 및 실행 |
-| MCP Tools | 게시글 검색, 상세 조회, 댓글 요약, 태그 추천 |
+| MCP Tools | 게시글 검색, 상세 조회, 댓글 요약, 태그 추천, 중복 탐지 등 |
 | RAG Service | 임베딩 생성, 유사도 검색 및 검색 결과 구성 |
 | MongoDB | 게시글과 댓글 원본 데이터 저장 |
 | Vector Store | 게시글 Chunk와 임베딩 저장 및 검색 |
@@ -485,6 +548,8 @@ sequenceDiagram
 10. OpenAI Responses API: 실행 결과를 바탕으로 최종 답변을 생성한다.
 11. Agent Orchestrator: 최종 답변을 사용자에게 반환한다.
 
+**참고:** 위 흐름은 MCP Tool을 호출하는 경우다. RAG 질의응답은 Agent가 직접 RAG Service를 호출하는 방식으로도 구성할 수 있다.
+
 ### 8.4 Function Calling과 MCP의 차이
 
 두 기술은 서로 다른 역할을 담당한다.
@@ -515,7 +580,7 @@ LLM이 `search_posts` 호출을 요청했다고 가정한다.
 - Agent Orchestrator: 호출 요청 확인 및 실행 관리
 - MCP Client: MCP Server에 호출 요청 전달
 - MCP Server: `search_posts` 실행
-- RAG Service: 관련 게시글 검색
+- 게시판 Service 또는 RAG Service: 관련 게시글 검색
 - Agent Orchestrator: 실행 결과를 LLM에 전달
 
 즉, LLM은 Tool 호출을 요청하고 애플리케이션이 실제 실행을 관리한다.
@@ -530,7 +595,7 @@ MCP Server와 RAG Service는 반드시 별도의 서버 프로세스일 필요�
 - RAG Service: 임베딩, 벡터 검색 및 검색 결과 구성
 - Vector Store: 게시글 임베딩 저장 및 검색
 
-예를 들어 `search_posts` MCP Tool이 실행되면 내부적으로 RAG Service의 검색 함수를 호출하도록 구성한다.
+예를 들어 의미 기반 검색 기능이 필요한 경우 RAG Service를 호출하도록 구성한다.
 
 ```text
 MCP Client
@@ -542,19 +607,22 @@ MCP Server
 search_posts()
     |
     v
-RAG Service
+게시판 Service 또는 RAG Service
+    |
+    +---- MongoDB 조회
     |
     +---- Embedding
     |
     +---- Vector Search
     |
     v
-Vector Store
+검색 결과 반환
 ```
 
 다만 MCP Server가 반드시 RAG Service를 거쳐야 하는 것은 아니다.
 
 - 일반 게시글 조회: MongoDB 직접 조회
+- 키워드·태그·기간 검색: 게시판 Service 조회
 - 의미 기반 게시글 검색: RAG Service 호출
 - 댓글 요약: MongoDB에서 댓글 조회 후 LLM에 전달
 
@@ -584,15 +652,16 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 3. 직접 RAG 구성
 4. MCP Server와 Client 구현
 5. Function Calling으로 Agent 구성
-6. LangChain으로 일부 기능을 재구현해 비교
+6. 시간이 남으면 LangChain으로 일부 기능을 재구현해 비교
 
 **비교할 질문**
+
 - 직접 구현한 코드보다 얼마나 간결해지는가?
 - 내부 실행 과정을 얼마나 쉽게 추적할 수 있는가?
 - Tool 연결과 오류 처리가 얼마나 편리해지는가?
 - 프레임워크에 종속되는 부분은 무엇인가?
 
-직접 구현한 결과를 기준으로 LangChain이 추상화하는 부분과 장단점을 비교한다.
+LangChain은 공식 과제의 필수 기술이 아니다. 직접 구현을 완료한 후 학습 목적에 따라 선택적으로 비교한다.
 
 ## 10. 하루 학습 시간 배분
 
@@ -651,11 +720,13 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 
 - [ ] MCP Server 구현
 - [ ] MCP Client 연결
-- [ ] Tool 3개 이상 구현
+- [ ] MCP Tool 최소 3개 구현
+- [ ] 우선 구현할 Tool 5개 검토
 - [ ] Tool 입력 스키마 정의
+- [ ] Tool 목록 조회 확인
 - [ ] 입력 검증 및 오류 처리
 - [ ] Tool 호출 로그 저장
-- [ ] 테스트 코드에서 Tool 호출 확인
+- [ ] 테스트 코드 또는 로컬 Script에서 Tool 호출 확인
 
 ### Day 5 · Agent 통합
 
@@ -663,6 +734,7 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 - [ ] 사용자 요청 유형 최소 4개 분류
 - [ ] RAG 및 MCP Tool 연동
 - [ ] Tool 선택 및 실행 결과 전달
+- [ ] 검색 또는 MCP Tool 최소 1회 이상 호출
 - [ ] 최대 반복 횟수 설정
 - [ ] 동일 Tool 무한 반복 방지
 - [ ] Tool 실행 실패 처리
@@ -707,11 +779,38 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 - [ ] 참고 게시글 ID와 제목 표시
 - [ ] 근거 부족 응답
 - [ ] MCP Tool 최소 3개
+- [ ] Tool 입력 검증 및 오류 응답
+- [ ] Tool 호출 로그
 - [ ] Agent 요청 유형 최소 4개
+- [ ] Agent 검색 또는 MCP Tool 호출
 - [ ] Agent 최대 반복 횟수 및 무한 반복 방지
 - [ ] Tool 실패 처리 및 실행 로그
 
-### 12.4 테스트 질문 5개
+### 12.4 통합 시나리오
+
+공식 과제의 마지막 통합 시나리오를 기준으로 검증한다.
+
+1. 사용자가 게시글 작성 화면에 질문 초안을 입력한다.
+2. 사용자가 AI로 점검 버튼을 누른다.
+3. Agent가 유사 게시글을 검색한다.
+4. Agent가 MCP Tool로 관련 게시글 상세 정보를 가져온다.
+5. Agent가 중복 가능성, 추천 제목, 추천 태그, 참고 게시글을 제안한다.
+6. 사용자는 제안을 참고해 게시글을 저장한다.
+
+**예시 입력**
+
+프로세스와 스레드의 차이를 공부했는데 문맥 교환 비용이 아직 헷갈립니다. 이 질문을 게시판에 올려도 될까요?
+
+**예시 출력에 포함할 내용**
+
+- 중복 가능성 판단
+- 관련 게시글 목록
+- 새 글 작성 또는 기존 글 댓글 작성 제안
+- 개선된 제목
+- 추천 태그
+- 사용한 Tool 목록
+
+### 12.5 테스트 질문 5개
 
 서로 다른 기능을 검증할 수 있도록 질문을 구성한다.
 
@@ -732,7 +831,7 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 | 참고 자료 | 검색된 게시글 ID와 제목 |
 | 평가 | 정확성, 근거 적절성, 오류 여부 |
 
-### 12.5 README 필수 항목
+### 12.6 README 필수 항목
 
 - [ ] 프로젝트 소개 및 학습 목표
 - [ ] 기술 스택
@@ -752,6 +851,19 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 - [ ] 구현 과정에서 발생한 문제와 해결 방법
 - [ ] 시스템의 한계와 개선 방향
 
+### 12.7 공식 제출물
+
+**첫날 금요일 자정까지**
+
+- [ ] 팀 GitHub Repository URL 제출 (팀당 1명)
+- [ ] 팀 GitHub Projects URL 제출 (팀당 1명)
+
+**마지막 날 목요일 오후 6시까지**
+
+- [ ] 이번 주 작성한 개인 블로그 게시물
+- [ ] 블로그 URL을 지정 태그와 함께 포럼에 등록
+- [ ] WIL(Weekly I Learned) 작성
+
 ## 13. 최종 학습 목표
 
 최종적으로 다음을 설명하고 시연할 수 있어야 한다.
@@ -767,3 +879,166 @@ OpenAI Responses API의 Remote MCP 기능은 별도의 연결 방식으로 이�
 - 시스템의 한계와 개선 방향
 
 **최종 목표:** LLM API → RAG → MCP → Agent로 이어지는 AI 애플리케이션의 전체 실행 구조를 이해하고, 각 계층의 역할과 설계 이유를 설명할 수 있다.
+
+---
+
+## 14. 공식 과제 및 팀 진행 일정 일치 여부
+
+### 14.1 공식 과제 요구사항과 Self Roadmap 비교
+
+| 공식 과제 요구사항 | Self Roadmap 반영 위치 | 일치 여부 |
+|---|---|---|
+| LLM 활용 기술 RAG, MCP, Agent 학습 | 1~5절 | 일치 |
+| 기존 웹 기술 활용 | 4절, Day 1 | 일치 |
+| 게시글 Seed Data 30개 이상 | Day 1, 12.3 | 일치 |
+| 게시글 목록·상세·작성 화면 | Day 1, 12.1 | 일치 |
+| 댓글 조회·작성 | Day 1, 12.2 | 일치 |
+| AI 요약 버튼 | Day 1, 12.1 | 일치 |
+| AI 도우미 화면 | Day 3, 12.1 | 일치 |
+| 제목·본문·태그·댓글 RAG 문서화 | Day 2 | 일치 |
+| 긴 본문 Chunking | Day 2 | 일치 |
+| Embedding 생성 및 저장 | Day 2 | 일치 |
+| Top-k 검색 및 Context 구성 | Day 3 | 일치 |
+| 출처 게시글 ID와 제목 표시 | Day 3 | 일치 |
+| 근거 부족 응답 | Day 3 | 일치 |
+| MCP Tool 최소 3개 | Day 4, 12.3 | 일치 |
+| Tool 입력 검증 및 오류 응답 | Day 4 | 일치 |
+| Tool 호출 로그 | Day 4 | 일치 |
+| MCP Client Tool 호출 확인 | Day 4 | 일치 |
+| Agent 요청 유형 최소 4개 | Day 5 | 일치 |
+| 검색 또는 MCP Tool 최소 1회 호출 | Day 5 | 일치 |
+| 최대 반복 횟수 및 무한 반복 방지 | Day 5 | 일치 |
+| Tool 실패 이유 반영 | Day 5 | 일치 |
+| 사용한 Tool 목록 표시 | Day 5 | 일치 |
+| Agent 실행 로그 저장 | Day 5 | 일치 |
+| 통합 시나리오 AI 점검 | Day 5, 12.4 | 일치 |
+| 테스트 질문 5개와 실행 결과 | 12.5 | 일치 |
+| README 및 한계점 정리 | 12.6 | 일치 |
+| WIL 및 블로그 제출 | 12.7 | 일치 |
+
+### 14.2 공식 과제에서 추가로 확인할 사항
+
+| 항목 | 공식 과제 기준 | 개인 계획 |
+|---|---|---|
+| MCP Tool | 제시된 6개 중 최소 3개 | 우선 5개, 나머지 1개 선택 확장 |
+| Agent 요청 유형 | 최소 4개 | 우선 4개, 추가 2개 확장 |
+| 게시판 API | 예시 API 구현 | 동일한 API 구성 |
+| AI 요약 | 상세 화면에 버튼 표시 | 별도 기능으로 구현 |
+| AI 도우미 | 질문·답변·참고 게시글 | 동일하게 구현 |
+| 테스트 | 질문 5개와 결과 | 질문 및 실행 결과 기록 |
+| LangChain | 필수 요구사항 없음 | 선택적 비교 학습 |
+
+### 14.3 팀 진행 일정과 개인 일정 비교
+
+| 날짜 | 공식 과제 진행 흐름 | 개인 Self Roadmap | 일치 여부 |
+|---|---|---|---|
+| 12/10 목 | 학습 시작 | LLM API 개념, API Key, 환경 설정, 첫 호출 | 일치 |
+| 12/11 금 | 게시판 기본 구조 준비 | Flask + MongoDB, 게시글·댓글 API와 화면 | 일치 |
+| 12/12 토 | 게시판 기능 보완 | Seed Data, AI 요약 버튼 | 일치 |
+| 12/13 일 | RAG 준비 및 질의응답 | Chunking, Embedding, Vector Store, RAG API | 일치 |
+| 12/14 월 | MCP 구현 | MCP Server/Client, Tool 5개 목표, 검증·오류·로그 | 일치 |
+| 12/15 화 | Agent 통합 | Agent 실행 루프, 요청 유형, 통합 시나리오 | 일치 |
+| 12/16 수 | 결과물 검증 및 정리 | 테스트 5개, README, 발표 리허설 | 일치 |
+| 12/17 목 | 주간 결과 발표 및 WIL 제출 | 발표 및 WIL 제출 | 일치 |
+
+### 14.4 별도로 확인해야 하는 팀 일정
+
+| 일정 | 공식 일정 | 개인 대응 |
+|---|---|---|
+| 팀 선택 설문 | 금요일 낮 12시까지 | 설문 제출 |
+| 팀 매칭 발표 | 금요일 오후 6시까지 | 팀 구성 확인 |
+| GitHub Repository 제출 | 첫날 금요일 자정까지 | 팀 Repository URL 제출 |
+| GitHub Projects 제출 | 첫날 금요일 자정까지 | 팀 Projects URL 제출 |
+| AWS 특강 | 화요일 오전 10시, 8시간 | 개인 프로젝트 일정과 병행 조정 |
+| 주간 결과 발표 | 목요일 오전 10시 | README 기반 4분 발표 준비 |
+| WIL 제출 | 마지막 날 목요일 오후 6시까지 | 개인 블로그 URL과 지정 태그 등록 |
+
+**협업 관련 참고**
+
+- 공식 과제는 개인 프로젝트이며, 팀원 모두 AI 활용 기술을 익히는 것이 목표다.
+- 오전 팀 미팅에서 서로 진도를 확인한다.
+- 저녁 코어타임에서 기술적인 질문과 문제를 해결한다.
+- 최종 발표는 팀 대표 1명이 진행한다.
+- 발표자는 개별 브랜치의 README.md를 기반으로 4분 발표를 준비한다.
+
+### 14.5 추가 운영 체크리스트
+
+**GitHub**
+
+- [ ] 팀 Repository 생성 및 URL 확인
+- [ ] 팀 GitHub Projects 생성 및 URL 확인
+- [ ] 개인 브랜치 생성 및 관리
+- [ ] README.md 작성
+- [ ] API Key 및 `.env` Git 추적 여부 확인
+- [ ] GitHub Push Protection 오류 확인 및 해결
+
+**AWS**
+
+- [ ] AWS 크레딧 적용 여부 확인
+- [ ] 비용 확인
+- [ ] CloudWatch 결제 경보 생성
+- [ ] 프로젝트 종료 후 사용한 AWS 리소스 삭제
+
+**발표 및 WIL**
+
+- [ ] 프로젝트 소개
+- [ ] RAG 구현 흐름 설명
+- [ ] MCP Server와 Client 설명
+- [ ] Agent 실행 과정 설명
+- [ ] 통합 시나리오 시연
+- [ ] 구현 과정에서 배운 점과 한계점 정리
+- [ ] 4분 발표 리허설
+- [ ] 개인 블로그 및 WIL 제출
+
+---
+
+## 15. 최종 진행 원칙
+
+이번 과제에서는 다음 순서로 구현한다.
+
+1. 게시판 자체가 정상적으로 동작하도록 만든다.
+2. 게시글 데이터를 RAG에서 사용할 수 있는 형태로 변환한다.
+3. 검색된 게시글을 근거로 LLM이 답변하도록 구현한다.
+4. MCP Server와 Client를 연결해 게시판 기능을 Tool로 제공한다.
+5. Agent가 사용자 요청을 분석하고 필요한 RAG 또는 MCP Tool을 선택하도록 구현한다.
+6. 브라우저에서 통합 시나리오를 실행하고 결과를 검증한다.
+7. README, 테스트 결과, WIL을 정리한다.
+
+**최종 구현 방향**
+
+```text
+Flask + MongoDB
+       |
+       v
+    AI Service
+       |
+       v
+Agent Orchestrator
+       |
+       +----------> RAG Service
+       |                  |
+       |                  v
+       |              Vector Store
+       |
+       v
+  OpenAI API
+       |
+       v
+Function Calling
+       |
+       v
+  MCP Client
+       |
+       v
+  MCP Server
+       |
+       v
+    MCP Tools
+       |
+       v
+ MongoDB / RAG Service
+```
+
+RAG와 MCP는 서로 대체하는 기술이 아니다. RAG는 게시판 데이터를 검색해 답변의 근거를 제공하고, MCP는 게시판 기능을 AI 애플리케이션이 호출할 수 있도록 제공한다. Agent는 사용자 요청에 따라 필요한 기능을 선택하고 실행한다.
+
+이번 과제의 최종 목표는 단순히 AI 게시판을 완성하는 것이 아니라, **LLM API, RAG, MCP, Agent가 하나의 애플리케이션에서 어떻게 연결되고 실행되는지 직접 구현하고 설명하는 것**이다.
